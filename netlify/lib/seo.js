@@ -10,7 +10,7 @@ const fmt = (v) => Number(v).toLocaleString("pt-BR", { style: "currency", curren
 const slugify = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 const MATERIAL = { "Corda Náutica": "corda náutica", "Alumínio": "alumínio", "Fibra Sintética": "fibra sintética", "Tela Sling": "tela sling", "Madeira": "madeira" };
-const MARCAS = { CAL: "Calli Móveis", ECO: "Eco Flame", LDK: "Little Duck", LOV: "Lovato Móveis", SCA: "Scaburi", SNC: "Sofá na Caixa" };
+const MARCAS = { ECO: "Eco Flame", LDK: "Little Duck", LOV: "Lovato Móveis", MA: "Mestre Artesão", SCA: "Scaburi", SNC: "Sofá na Caixa" };
 const EXCLUIR_TIPOS = new Set(["Saarinen"]);
 const EXCLUIR_CATEGORIAS = new Set(["Office"]);
 

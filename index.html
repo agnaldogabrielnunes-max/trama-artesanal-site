@@ -738,7 +738,7 @@ footer.rodape .base{margin-top:56px;padding-top:22px;border-top:1px solid var(--
 <!-- ============ COLEÇÕES ============ -->
 <section class="sec" id="colecoes">
   <div class="container">
-    <div class="titulo-sec"><span class="sobre">Coleções</span><h2>Quatro linhas, uma curadoria</h2></div>
+    <div class="titulo-sec"><span class="sobre">Coleções</span><h2>Várias linhas, uma curadoria</h2></div>
     <div class="colecoes" id="linhasGrid"></div>
   </div>
 </section>
@@ -1873,8 +1873,8 @@ footer.rodape .base{margin-top:56px;padding-top:22px;border-top:1px solid var(--
   ];
   const CAPA_LINHA = {'Trama Artesanal':'CONJ_0059_2.webp'};
   // Capa de cada linha = foto principal de um produto escolhido (codigo). Ambiente = foto cheia; demais = recorte com margem.
-  const CAPA_PROD = {'Trama Artesanal':'CONJ:0002','Calli Móveis':'CAL:0007','Lovato Móveis':'LOV:0263','Scaburi':'SCA:0211','Importados Trama':'IMP:0247'};
-  const CAPA_AMBIENTE = ['Trama Artesanal','Lovato Móveis'];
+  const CAPA_PROD = {'Trama Artesanal':'CONJ:0002','Lovato Móveis':'LOV:0263','Scaburi':'SCA:0211','Importados Trama':'IMP:0247','Mestre Artesão':'MA:0291'};
+  const CAPA_AMBIENTE = ['Trama Artesanal','Lovato Móveis','Mestre Artesão'];
   function secaoDe(slug){ return SECTIONS.find(x => x.slug === slug); }
   function abasOrdenadas(){
     const set = [...new Set(CATALOG_GROUPS.map(abaDe))];
