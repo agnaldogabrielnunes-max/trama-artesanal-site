@@ -77,7 +77,7 @@ dialog::backdrop{background:rgba(30,29,24,.6)}
 <main>
 <div class="hero"><div class="w">
   <div><h1>Imagina esse conjunto na sua casa</h1>
-  <p>Além de bonito, ele valoriza o seu ambiente e deixa o imóvel mais atraente. Escolha o seu, pague no Pix ou em 10x e receba em casa.</p>
+  <p>Além de bonito, ele valoriza o seu ambiente e deixa o imóvel mais atraente. Escolha o seu e finalize pelo WhatsApp: você recebe o Pix ou o link do cartão em até 10x.</p>
   <div class="acoes"><a class="bt" href="#ofertas">Compre aqui</a><button class="bt b2" data-tina>Pedir ajuda para a Tina</button></div></div>
   <video class="midia" controls playsinline preload="none" poster="https://qgunpfgdsqqgfkimvwhg.supabase.co/storage/v1/object/public/social/midia/trama/2026-12/avatar-tina.jpg" src="https://qgunpfgdsqqgfkimvwhg.supabase.co/storage/v1/object/public/social/midia/trama/2026-12/tina-ofertas-v2.mp4" aria-label="Vídeo: a Tina apresenta as ofertas"></video>
 </div></div>
@@ -99,11 +99,11 @@ dialog::backdrop{background:rgba(30,29,24,.6)}
 <section class="sec faq"><div class="w"><h2>Antes de comprar</h2>
   <details><summary>Em quanto tempo chega?</summary><p id="prazo"></p></details>
   <details><summary>Quanto custa o frete?</summary><p>É grátis para Sul e Sudeste. Para as demais regiões, o valor aparece quando você digita o CEP, antes de pagar.</p></details>
-  <details><summary>O pagamento é seguro?</summary><p>Sim. O Pix e o cartão são processados pelo PagBank. No cartão, você digita os dados na página do próprio PagBank.</p></details>
+  <details><summary>O pagamento é seguro?</summary><p>Você finaliza pelo WhatsApp oficial da loja, (44) 98406-4459, e recebe o Pix ou o link de pagamento do cartão. Nunca mande senha nem foto do cartão. Antes de pagar, confira o nome de quem recebe.</p></details>
   <details><summary>E se eu me arrepender?</summary><p>Nas compras pela internet, você pode desistir em até 7 dias depois de receber o produto, como garante o Código de Defesa do Consumidor.</p></details>
 </div></section>
 </main>
-<footer><div class="w">Trama Artesanal · LAR Móveis e Utilidades Ltda · CNPJ 58.372.997/0001-90 · Maringá/PR<br>sac@tramaartesanal.com.br · WhatsApp (44) 99910-4459</div></footer>
+<footer><div class="w">Trama Artesanal · LAR Móveis e Utilidades Ltda · CNPJ 58.372.997/0001-90 · Maringá/PR<br>sac@tramaartesanal.com.br · WhatsApp (44) 98406-4459</div></footer>
 
 <button class="tina" data-tina><img src="https://qgunpfgdsqqgfkimvwhg.supabase.co/storage/v1/object/public/social/midia/trama/2026-12/avatar-tina.jpg" alt=""><span>Fale com a Tina</span></button>
 
@@ -118,15 +118,10 @@ dialog::backdrop{background:rgba(30,29,24,.6)}
   <div class="corpo"><form id="form" novalidate>
     <div class="met"><button type="button" data-m="PIX"></button><button type="button" data-m="CARTAO"></button></div>
     <label>Nome completo<input name="nome" autocomplete="name" required></label>
-    <div class="dois"><label>WhatsApp com DDD<input name="telefone" type="tel" autocomplete="tel-national" required></label><label>CPF<input name="cpf" inputmode="numeric" required></label></div>
-    <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
-    <div class="dois"><label>CEP<input name="cep" inputmode="numeric" autocomplete="postal-code" required></label><label>Cidade<input name="cidade" autocomplete="address-level2" required></label></div>
-    <label>Rua<input name="rua" autocomplete="address-line1" required></label>
-    <div class="dois"><label>Número<input name="numero" required></label><label>Bairro<input name="bairro" required></label></div>
-    <label>Complemento (opcional)<input name="complemento"></label>
+    <div class="dois"><label>WhatsApp com DDD<input name="telefone" type="tel" autocomplete="tel-national" required></label><label>CEP<input name="cep" inputmode="numeric" autocomplete="postal-code" required></label></div>
     <div class="resumo" id="resumo"></div>
     <p class="erro" id="erro" role="alert" hidden></p>
-    <button class="bt cheio" id="pagar">Gerar pagamento</button>
+    <button class="bt cheio" id="pagar">Finalizar no WhatsApp</button>
     <p class="nota">Usamos seus dados só para o pedido, a entrega e o atendimento.</p>
   </form><div id="fim" hidden></div></div>
 </dialog>
@@ -137,7 +132,7 @@ dialog::backdrop{background:rgba(30,29,24,.6)}
 (function(){
 const $=s=>document.querySelector(s), R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const dig=v=>String(v||'').replace(/\D/g,''), por=id=>OFERTAS.find(o=>o.id===id);
-const zap=t=>'https://api.whatsapp.com/send?phone=5544999104459&text='+encodeURIComponent(t);
+const zap=t=>'https://api.whatsapp.com/send?phone=5544984064459&text='+encodeURIComponent(t);
 const el=(t,p,...f)=>{const e=Object.assign(document.createElement(t),p||{});e.append(...f);return e;};
 const AMB={todos:'Todas',piscina:'Piscina',gourmet:'Área gourmet',sofa:'Sofás',completo:'Casa completa'};
 const fabrica=new Date()<new Date('2027-01-01T00:00:00-03:00')?40:30;
@@ -166,7 +161,7 @@ function pinta(){
   const l=(a,b,c)=>el('div',{className:c||''},el('span',{textContent:a}),el('span',{textContent:b}));
   $('#resumo').replaceChildren(l('Conjunto',R(v)),l('Frete',fr?(f?R(f):'Grátis para '+fr.uf):'digite o CEP'),l('Total',fr?R(v+f):R(v),'t'),el('small',{textContent:prazo(of)}));
 }
-function erro(t,z){const e=$('#erro');e.hidden=!t;e.replaceChildren(t||'');if(z)e.append(' ',el('a',{href:zap('Olá! Quero fechar este pedido: '+of.nome+' ('+(met==='PIX'?R(of.pix)+' no Pix':'10x de '+R(of.parcela)+' no cartão')+'). Podem me mandar o link de pagamento?'),target:'_blank',rel:'noopener',textContent:'Receber o link pelo WhatsApp'}));}
+function erro(t){const e=$('#erro');e.hidden=!t;e.textContent=t||'';}
 function abrir(id,dados){
   of=por(id);if(!of||of.vendido)return;fr=null;erro();F.hidden=false;$('#fim').hidden=true;$('#ckT').textContent=of.nome;
   if(dados){met=dados.met;reserva=dados.reserva||'';for(const k of['nome','telefone','cep'])F[k].value=dados[k]||'';}else reserva='';
@@ -180,19 +175,18 @@ document.querySelectorAll('.met button').forEach(b=>b.onclick=()=>{met=b.dataset
 F.onsubmit=async ev=>{ev.preventDefault();erro();
   const falta=[...F.elements].find(i=>i.required&&!i.value.trim());if(falta){erro('Preencha o campo: '+falta.parentNode.firstChild.textContent+'.');falta.focus();return;}
   if(!fr){erro('Confira o CEP para calcular o frete.');F.cep.focus();return;}
-  const b=$('#pagar');b.disabled=true;b.textContent='Gerando pagamento...';
-  const g=k=>F[k].value.trim();let ref='';try{const r=JSON.parse(localStorage.getItem('trama_ref')||'null');if(r&&r.c)ref=r.c;}catch(e){}
-  try{const r=await api({acao:'pagar',metodo:met,oferta:of.id,reserva,ref,cliente:{nome:g('nome'),telefone:g('telefone'),cpf:g('cpf'),email:g('email')},endereco:{cep:g('cep'),rua:g('rua'),numero:g('numero'),complemento:g('complemento'),bairro:g('bairro'),cidade:g('cidade')}});reserva='';fim(r);}
-  catch(e){erro(e.erro||'Sem conexão. Tente de novo.',e.whatsapp||!e.erro);}
-  b.disabled=false;b.textContent='Gerar pagamento';};
-function fim(r){
-  F.hidden=true;const d=$('#fim');d.hidden=false;
-  const aj=el('a',{className:'bt b2 cheio',style:'margin-top:10px',target:'_blank',rel:'noopener',textContent:'Avisar no WhatsApp',href:zap('Olá! Fiz o pedido '+r.pedido+' no site: '+of.nome+', total '+R(r.total)+'.')});
-  if(r.metodo==='PIX'){
-    const c=el('button',{className:'bt cheio',textContent:'Copiar código Pix',async onclick(){try{await navigator.clipboard.writeText(r.copiaCola);c.textContent='Código copiado';}catch(e){c.textContent='Segure no código acima para copiar';}}});
-    d.replaceChildren(el('h2',{textContent:'Pague '+R(r.total)+' no Pix'}),el('p',{textContent:'Abra o app do seu banco e escaneie o QR Code ou use o Pix copia e cola.'}),...(r.qr?[el('img',{className:'qr',src:r.qr,alt:'QR Code do Pix'})]:[]),el('div',{className:'cod',textContent:r.copiaCola}),c,aj,el('p',{className:'nota',textContent:'Pedido '+r.pedido+'. A confirmação do pagamento é automática.'}));
-  }else d.replaceChildren(el('h2',{textContent:'Falta só pagar'}),el('p',{textContent:'Total de '+R(r.total)+' em até 10x. O cartão é digitado na página segura do PagBank.'}),el('a',{className:'bt cheio',style:'margin-top:16px',href:r.link,textContent:'Pagar com cartão'}),aj,el('p',{className:'nota',textContent:'Pedido '+r.pedido}));
-  $('#ck').scrollTop=0;
+  const b=$('#pagar');b.disabled=true;b.textContent='Anotando o pedido...';
+  const g=k=>F[k].value.trim(),d={o:of,met,f:fr,nome:g('nome'),fone:dig(g('telefone')),cep:dig(g('cep')),reserva};
+  try{if(!d.reserva)d.reserva=await reservar(d);fim(d);}
+  catch(e){if(e.erro&&/nome|WhatsApp|CEP|acabou/i.test(e.erro))erro(e.erro);else fim(d);}
+  b.disabled=false;b.textContent='Finalizar no WhatsApp';};
+async function reservar(d){let ref='';try{const r=JSON.parse(localStorage.getItem('trama_ref')||'null');if(r&&r.c)ref=r.c;}catch(e){}
+  return (await api({acao:'reservar',metodo:d.met,oferta:d.o.id,ref,cliente:{nome:d.nome,telefone:d.fone},endereco:{cep:d.cep}})).reserva;}
+const pedidoZap=d=>zap('Olá, Agnaldo! Quero fechar este pedido:\n\n'+d.o.nome+'\nPagamento: '+(d.met==='PIX'?'Pix, total '+R(d.f.totalPix):'cartão em até 10x, total '+R(d.f.totalCartao))+(d.met==='PIX'?(d.f.fretePix?' (com frete de '+R(d.f.fretePix)+')':' (frete grátis)'):(d.f.freteCartao?' (com frete de '+R(d.f.freteCartao)+')':' (frete grátis)'))+'\nNome: '+d.nome+'\nWhatsApp: '+d.fone+'\nCEP: '+d.cep+' ('+d.f.uf+')'+(d.reserva?'\nPedido: '+d.reserva:'')+'\n\nPode me mandar o pagamento?');
+function fim(d){
+  F.hidden=true;const x=$('#fim');x.hidden=false;const u=pedidoZap(d);
+  x.replaceChildren(el('h2',{textContent:'Falta só enviar'}),el('p',{textContent:'Toque no botão e envie a mensagem pronta. O Agnaldo manda o '+(d.met==='PIX'?'Pix':'link do cartão')+' para você no WhatsApp.'}),el('a',{className:'bt cheio',style:'margin-top:16px',href:u,textContent:'Enviar pedido no WhatsApp'}),...(d.reserva?[el('p',{className:'nota',textContent:'Pedido '+d.reserva})]:[]));
+  $('#ck').scrollTop=0;if(window.fbq)fbq('track','Lead');location.href=u;
 }
 
 // Tina: robô de vendas guiado
@@ -216,17 +210,15 @@ function cep(){pede('Qual é o CEP da entrega?','00000-000','tel',async v=>{if(d
   diz('Como prefere pagar?');opcoes([['Pix: '+R(st.f.totalPix),()=>{st.met='PIX';nome();}],['Cartão: até 10x, total '+R(st.f.totalCartao),()=>{st.met='CARTAO';nome();}]]);});}
 function nome(){pede('Vou anotar o seu pedido. Qual é o seu nome completo?','Nome e sobrenome','text',v=>{if(v.split(/\s+/).length<2){diz('Preciso do nome e do sobrenome.');return nome();}st.nome=v;fone();});}
 function fone(){pede('E o seu WhatsApp com DDD? Ele fica com a nossa equipe para acompanhar o pedido.','(00) 00000-0000','tel',async v=>{if(![10,11].includes(dig(v).length)){diz('Confira o número: DDD e telefone.');return fone();}st.fone=dig(v);
-  try{st.reserva=(await api({acao:'reservar',metodo:st.met,oferta:st.o.id,cliente:{nome:st.nome,telefone:st.fone},endereco:{cep:st.cep}})).reserva;diz('Pedido anotado, '+st.nome.split(/\s+/)[0]+'! Agora é só completar o endereço e pagar.');}
-  catch(e){diz('Para garantir o seu pedido, mande os dados para a nossa equipe no WhatsApp. Se preferir, pague agora.');M.append(el('div',{className:'ops'},el('a',{href:zap('Olá! Quero este pedido: '+st.o.nome+'. Pagamento: '+(st.met==='PIX'?'Pix, '+R(st.f.totalPix):'cartão em até 10x, '+R(st.f.totalCartao))+'. Nome: '+st.nome+'. WhatsApp: '+st.fone+'. CEP: '+st.cep+'.'),target:'_blank',rel:'noopener',textContent:'Enviar meu pedido no WhatsApp'})));}
-  const ir=()=>{$('#chat').close();abrir(st.o.id,{met:st.met,reserva:st.reserva,nome:st.nome,telefone:st.fone,cep:st.cep});};
-  opcoes([['Ir para o pagamento',ir]]);M.append(el('div',{className:'ops'},el('a',{href:'https://api.whatsapp.com/send?text='+encodeURIComponent('Link do pedido: '+location.origin+'/ofertas/?o='+st.o.id),target:'_blank',rel:'noopener',textContent:'Mandar o link para o meu WhatsApp'})));rola();});}
+  try{st.reserva=await reservar(st);}catch(e){st.reserva='';}
+  diz('Prontinho, '+st.nome.split(/\s+/)[0]+'! Toque no botão e envie a mensagem. O Agnaldo manda o '+(st.met==='PIX'?'Pix':'link do cartão')+' para você.');
+  M.append(el('div',{className:'ops'},el('a',{className:'bt',style:'text-align:center;background:var(--verde);color:#fff',href:pedidoZap(st),textContent:'Enviar pedido no WhatsApp'})));opcoes([['Escolher outro conjunto',inicio]]);});}
 document.querySelectorAll('[data-tina]').forEach(b=>b.onclick=()=>{$('#chat').showModal();if(!M.childElementCount)inicio();});
 document.querySelectorAll('[data-fecha]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('#ck').onclose=()=>history.replaceState(null,'',location.pathname);
 
 const q=new URLSearchParams(location.search);
 if(q.get('o')&&por(q.get('o')))abrir(q.get('o'));
-if(q.has('pago')){$('#ckT').textContent='Pedido recebido';F.hidden=true;$('#fim').hidden=false;$('#fim').append(el('p',{textContent:'Obrigado! Assim que o PagBank confirmar o pagamento, a nossa equipe chama você no WhatsApp para combinar cores, medidas e entrega.'}));$('#ck').showModal();}
 })();
 </script>
 </body>

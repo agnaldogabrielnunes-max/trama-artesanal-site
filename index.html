@@ -881,9 +881,8 @@ footer.rodape .base{margin-top:56px;padding-top:22px;border-top:1px solid var(--
   <div id="cartCnpjBanner" style="margin:0 20px 14px; padding:14px; border-radius:10px; font-size:.84rem;"></div>
   <div class="cart-footer" id="cartFooter" style="display:none;">
     <div class="cart-subtotal"><span>Subtotal</span><span id="cartSubtotal">R$ 0,00</span></div>
-    <button class="btn btn-primary" onclick="abrirCheckout()">Pagar agora (Pix ou cartão)</button>
-    <button class="btn btn-outline" onclick="checkoutWhatsApp()">Tirar dúvida / Finalizar no WhatsApp</button>
-    <small>Frete calculado no próximo passo, por CEP.</small>
+    <button class="btn btn-primary" onclick="abrirCheckout()">Finalizar pedido no WhatsApp</button>
+    <small>Você recebe o Pix ou o link do cartão pelo WhatsApp, com o frete para o seu CEP.</small>
   </div>
 </aside>
 
@@ -1437,13 +1436,16 @@ footer.rodape .base{margin-top:56px;padding-top:22px;border-top:1px solid var(--
   }
   document.getElementById('openCart').addEventListener('click', () => toggleCart(true));
 
+  // Pagamento gerado pelo Agnaldo no WhatsApp (pedido dele em 24/12/2026).
+  // Para voltar ao pagamento direto no site: trocar para true e devolver o botão "Pagar agora".
+  const PAGAMENTO_ONLINE = false;
   function checkoutWhatsApp(){
     if(cart.length === 0) return;
-    let text = 'Olá! Gostaria de fechar este pedido:%0A%0A';
-    cart.forEach(c => { text += `• ${c.qty}x ${c.name} — ${formatBRL(c.price*c.qty)}%0A`; });
     const subtotal = cart.reduce((s,c)=>s + c.price*c.qty, 0);
-    text += `%0ASubtotal: ${formatBRL(subtotal)}`;
-    window.open('https://api.whatsapp.com/send?phone=5544999104459&text=' + text, '_blank');
+    const texto = 'Olá, Agnaldo! Quero fechar este pedido da Trama Artesanal:\n\n'
+      + cart.map(c => `• ${c.qty}x ${c.name}: ${formatBRL(c.price*c.qty)}`).join('\n')
+      + `\n\nSubtotal: ${formatBRL(subtotal)}\nNo Pix (20% OFF): ${formatBRL(subtotal*0.8)}\nNo cartão: até 10x de ${formatBRL(subtotal/10)}\n\nPode calcular o frete e mandar o pagamento?\nMeu CEP: `;
+    location.href = 'https://api.whatsapp.com/send?phone=5544984064459&text=' + encodeURIComponent(texto);
   }
 
   // ============ CHECKOUT (Pix / Cartão via PagBank) ============
@@ -1452,6 +1454,7 @@ footer.rodape .base{margin-top:56px;padding-top:22px;border-top:1px solid var(--
 
   function abrirCheckout(){
     if(cart.length === 0) return;
+    if(!PAGAMENTO_ONLINE){ checkoutWhatsApp(); return; }
     toggleCart(false);
     document.getElementById('checkoutOverlay').classList.add('show');
     mostrarEtapaCheckout('endereco');
