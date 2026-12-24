@@ -14,7 +14,7 @@ async function consultar(id) {
   const caminho = /^ORDE_[\w-]+$/.test(id) ? '/orders/' : /^CHEC_[\w-]+$/.test(id) ? '/checkouts/' : null;
   if (!caminho) return null;
   const r = await fetch(base() + caminho + encodeURIComponent(id), { headers: { Authorization: `Bearer ${process.env.PAGBANK_TOKEN}` } });
-  if (!r.ok) throw new Error(`PagBank ${r.status}`);
+  if (!r.ok) throw Object.assign(new Error(`PagBank ${r.status}`), { http: r.status });
   const d = await r.json();
   const itens = (d.items || []).reduce((s, i) => s + (i.unit_amount || 0) * (i.quantity || 1), 0);
   const cobr = d.charges || [];
