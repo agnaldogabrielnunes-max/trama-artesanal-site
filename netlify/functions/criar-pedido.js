@@ -247,7 +247,7 @@ exports.handler = async function (event) {
       });
       const cobranca = dados.charges && dados.charges[0];
       if (cobranca && ['PAID', 'DECLINED', 'CANCELED'].includes(cobranca.status)) {
-        await atualizarPagamento(referenceId, cobranca.status);
+        await atualizarPagamento(dados.id);
       }
     } catch (e) {
       // Não bloqueia a venda: o cliente já foi cobrado. Fica no log para conferência.

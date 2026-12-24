@@ -10,23 +10,6 @@
 
 const { atualizarPagamento } = require('../lib/erp.js');
 
-const PAGBANK_SANDBOX = 'https://sandbox.api.pagseguro.com';
-const PAGBANK_PRODUCAO = 'https://api.pagseguro.com';
-
-function baseUrl() {
-  return process.env.PAGBANK_AMBIENTE === 'producao' ? PAGBANK_PRODUCAO : PAGBANK_SANDBOX;
-}
-
-// Resume o pedido do PagBank em um status só: PAID, DECLINED, CANCELED ou o que vier.
-function statusDoPedido(pedido) {
-  const cobrancas = Array.isArray(pedido.charges) ? pedido.charges : [];
-  const st = cobrancas.map(c => String(c.status || '').toUpperCase());
-  if (st.includes('PAID')) return 'PAID';
-  if (st.length && st.every(s => s === 'DECLINED')) return 'DECLINED';
-  if (st.length && st.every(s => s === 'CANCELED')) return 'CANCELED';
-  return st[0] || 'WAITING';
-}
-
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: 'Método não permitido.' };
@@ -47,16 +30,8 @@ exports.handler = async function (event) {
   }
 
   try {
-    const resp = await fetch(`${baseUrl()}/orders/${encodeURIComponent(pedidoId)}`, {
-      headers: { Authorization: `Bearer ${process.env.PAGBANK_TOKEN}` },
-    });
-    const pedido = await resp.json();
-    if (!resp.ok) throw new Error(`consulta ao PagBank falhou (${resp.status}): ${JSON.stringify(pedido)}`);
-
-    const status = statusDoPedido(pedido);
-    const resultado = await atualizarPagamento(pedido.reference_id, status);
-    console.log(`Webhook PagBank: ${pedido.reference_id} ${status} -> ERP: ${resultado}`);
-
+    const resultado = await atualizarPagamento(pedidoId);
+    console.log(`Webhook PagBank: ${pedidoId} -> ERP: ${resultado}`);
     return { statusCode: 200, body: JSON.stringify({ recebido: true, status: resultado }) };
   } catch (erro) {
     // Respondendo erro, o PagBank tenta de novo mais tarde.

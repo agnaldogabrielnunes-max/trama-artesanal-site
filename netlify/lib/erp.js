@@ -1,35 +1,26 @@
 // netlify/lib/erp.js
 //
-// Liga o checkout do site ao ERP (Supabase). As duas funções do banco
-// (site_registrar_pedido e site_atualizar_pagamento) só aceitam chamadas
-// com o segredo SITE_PEDIDOS_SEGREDO, configurado nas variáveis de
-// ambiente do Netlify — ele nunca vai para o navegador.
+// Liga o checkout do site ao ERP (Supabase, função "site-pedidos").
+// Autorizado pelo Agnaldo em 24/12/2026: em vez da senha SITE_PEDIDOS_SEGREDO, a função
+// do banco só aceita um pedido, e só marca como pago, depois de conferir o status verdadeiro em
+// https://tramaartesanal.com.br/.netlify/functions/status-pedido, que consulta o PagBank.
 
-const SUPABASE_URL = 'https://qgunpfgdsqqgfkimvwhg.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_zf7UMVosztpLCHpAYRvoHA_WX9_X0wy';
+const URL_ERP = 'https://qgunpfgdsqqgfkimvwhg.supabase.co/functions/v1/site-pedidos';
 
-async function rpc(funcao, args) {
-  const segredo = process.env.SITE_PEDIDOS_SEGREDO;
-  if (!segredo) throw new Error('SITE_PEDIDOS_SEGREDO não configurado no Netlify.');
-  const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${funcao}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
-    body: JSON.stringify({ p_segredo: segredo, ...args }),
-  });
-  const texto = await resp.text();
-  if (!resp.ok) throw new Error(`${funcao} falhou (${resp.status}): ${texto}`);
-  return texto ? JSON.parse(texto) : null;
+async function erp(corpo) {
+  const resp = await fetch(URL_ERP, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  const dados = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(`site-pedidos falhou (${resp.status}): ${dados.erro || ''}`);
+  return dados;
 }
 
-// Grava o pedido como "pendente" logo depois do PagBank aceitar a cobrança.
-function registrarPedido(dados) {
-  return rpc('site_registrar_pedido', { p: dados });
-}
+// Grava o pedido como "pendente" (dados.pagbank_order_id obrigatório, menos nas reservas do robô).
+const registrarPedido = dados => erp({ acao: 'registrar', p: dados });
 
-// Atualiza o status pelo que o PagBank informou. Ao virar "pago", o banco
-// cria o pedido no painel (Vendas / Fluxo) e a entrada no financeiro.
-function atualizarPagamento(referenceId, statusPagbank) {
-  return rpc('site_atualizar_pagamento', { p_referencia: referenceId, p_pagbank_status: statusPagbank });
-}
+// Atualiza o status consultando o PagBank pelo id do pedido (ORDE_...). Pago entra no painel e no financeiro.
+const atualizarPagamento = idPagbank => erp({ acao: 'atualizar', id: idPagbank }).then(d => d.status);
 
-module.exports = { registrarPedido, atualizarPagamento };
+// Reserva do robô que virou pedido: sai da lista de pendentes.
+const baixarReserva = (reserva, referencia) => erp({ acao: 'baixar', reserva, referencia });
+
+module.exports = { registrarPedido, atualizarPagamento, baixarReserva };

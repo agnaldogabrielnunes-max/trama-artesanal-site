@@ -9,7 +9,7 @@
 const crypto = require('crypto');
 const OFERTAS = require('../../ofertas/ofertas.js');
 const { freteOferta } = require('../lib/frete-oferta.js');
-const { registrarPedido, atualizarPagamento } = require('../lib/erp.js');
+const { registrarPedido, baixarReserva } = require('../lib/erp.js');
 
 const SITE = 'https://tramaartesanal.com.br';
 const api = () => (process.env.PAGBANK_AMBIENTE === 'producao' ? 'https://api.pagseguro.com' : 'https://sandbox.api.pagseguro.com');
@@ -146,7 +146,7 @@ exports.handler = async function (event) {
       cliente_endereco: { cep, rua: endereco.street, numero: endereco.number, complemento: endereco.complement, bairro: endereco.locality, cidade: endereco.city, uf: f.uf },
       forma_pagamento: cartao ? 'CARTAO 10x' : 'PIX', pagbank_status: 'WAITING' });
     // A reserva do robô virou pedido de verdade: baixa a reserva para não duplicar no painel.
-    if (/^ROBO-\d{13}-[0-9a-f]{8}$/.test(String(p.reserva || ''))) await atualizarPagamento(p.reserva, 'CANCELED');
+    if (/^ROBO-\d{13}-[0-9a-f]{8}$/.test(String(p.reserva || ''))) await baixarReserva(p.reserva, ref);
   } catch (e) {
     console.error('ERP: falha ao registrar pedido da oferta', ref, e.message);
   }
