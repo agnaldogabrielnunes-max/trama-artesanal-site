@@ -37,7 +37,8 @@ section.sec{padding:52px 0}h2{font-size:clamp(2rem,6vw,3rem);margin-bottom:18px}
 .filtros button{min-height:44px;padding:6px 16px;background:#fff;border:1px solid var(--line);cursor:pointer}
 .filtros button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:38px 26px}
-.card{display:flex;flex-direction:column}.card img{aspect-ratio:3/2;object-fit:cover;background:var(--off)}
+.card{display:flex;flex-direction:column}.card img{aspect-ratio:4/5;object-fit:contain;background:var(--off)}
+.fotos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.fotos img{flex:0 0 100%;scroll-snap-align:start}.dica{font-size:.9rem;color:var(--soft);margin-top:6px}
 .card h3{font-size:1.65rem;margin:14px 0 4px}.card p{color:var(--soft);font-size:.97rem}
 .preco{margin:12px 0 14px}.preco strong{font-size:1.7rem;font-weight:500}.preco span{display:block}
 .card .bt{margin-top:auto;width:100%}
@@ -83,7 +84,7 @@ dialog::backdrop{background:rgba(30,29,24,.6)}
 </div></div>
 <div class="fatos"><div class="w">
   <div><b>Frete grátis</b><span>Sul e Sudeste</span></div>
-  <div><b>10x no cartão</b><span>ou preço menor no Pix</span></div>
+  <div><b>Até 10x no cartão</b><span>ou preço menor no Pix</span></div>
   <div><b>2 anos de garantia</b><span>na estrutura e na trama; estofados, 3 meses</span></div>
   <div><b>Direto com a loja</b><span>atendimento das 8h às 18h</span></div>
 </div></div>
@@ -91,7 +92,7 @@ dialog::backdrop{background:rgba(30,29,24,.6)}
   <h2>Escolha o seu ambiente</h2>
   <div class="filtros" id="filtros"></div>
   <div class="grade" id="grade"></div>
-  <p class="nota">Preço por conjunto completo. Fotos ilustrativas. Medidas, quantidades e cores são confirmadas com você antes da produção.</p>
+  <p class="nota">Preço por conjunto completo; o ombrelone é por unidade. Fotos ilustrativas. Medidas, quantidades e cores são confirmadas com você antes da produção.</p>
 </div></section>
 <section class="sec inv"><div class="w"><h2>Vai vender ou alugar o imóvel?</h2>
   <p>Quem investe em imóveis sabe o peso da primeira visita. Uma área externa montada ajuda o comprador a se ver morando ali, e as fotos do anúncio ganham vida.</p>
@@ -136,19 +137,24 @@ const zap=t=>'https://api.whatsapp.com/send?phone=5544984064459&text='+encodeURI
 const el=(t,p,...f)=>{const e=Object.assign(document.createElement(t),p||{});e.append(...f);return e;};
 const AMB={todos:'Todas',piscina:'Piscina',gourmet:'Área gourmet',sofa:'Sofás',completo:'Casa completa'};
 const fabrica=new Date()<new Date('2027-01-01T00:00:00-03:00')?40:30;
-const prazo=o=>o&&o.pronta?'Pronta entrega':'Fabricado sob encomenda em até '+fabrica+' dias, mais o transporte';
+const vz=o=>o.vezes||10,tc=o=>Math.round(o.parcela*vz(o)*100)/100;
+const SEM_BANNER=['mesa-corda-espreguicadeiras','mega-combo'];
+const foto=(o,n)=>'/ofertas/'+(SEM_BANNER.includes(o.id)?'img/':'banners/')+o.id+(n>1?'-'+n:'')+'.jpg';
+const prazo=o=>o&&o.prazo?o.prazo:o&&o.pronta?'Pronta entrega':'Fabricado sob encomenda em até '+fabrica+' dias, mais o transporte';
 $('#prazo').textContent='Peças sob encomenda ficam prontas em até '+fabrica+' dias. Depois vem o transporte: 5 a 7 dias para Sul e Sudeste, 10 a 12 para Norte e Nordeste e 10 a 15 para as demais regiões, conforme o tempo e o clima. Peças de pronta entrega contam só o transporte.';
 $('#zapInv').href=zap('Olá! Quero montar a área externa de um imóvel que vou vender ou alugar. Podem me ajudar?');
 async function api(b){const r=await fetch('/.netlify/functions/pedido-oferta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const d=await r.json();if(!r.ok)throw d;return d;}
 
 // vitrine
+function fotos(o){const n=o.fotos||1,i=[...Array(n)].map((_,k)=>el('img',{src:foto(o,k+1),alt:o.nome+(k?', foto '+(k+1):''),loading:'lazy'}));
+  if(n<2)return i;const g=el('div',{className:'fotos',tabIndex:0},...i);g.setAttribute('role','group');g.setAttribute('aria-label','Fotos de '+o.nome);return[g,el('div',{className:'dica',textContent:'Arraste a foto para o lado: '+n+' fotos'})];}
 let filtro='todos';
 function vitrine(){
   $('#filtros').replaceChildren(...Object.entries(AMB).map(([k,n])=>{const b=el('button',{textContent:n,onclick(){filtro=k;vitrine();}});b.setAttribute('aria-pressed',k===filtro);return b;}));
   $('#grade').replaceChildren(...OFERTAS.filter(o=>filtro==='todos'||o.amb===filtro).map(o=>el('article',{className:'card'},
-    el('img',{src:'/ofertas/img/'+o.id+'.jpg',alt:o.nome,loading:'lazy'}),el('h3',{textContent:o.nome}),
+    ...fotos(o),el('h3',{textContent:o.nome}),
     el('p',{textContent:[o.material,o.extra].filter(Boolean).join('. ')}),el('p',{textContent:prazo(o)}),
-    el('div',{className:'preco'},el('strong',{textContent:R(o.pix)+' no Pix'}),el('span',{textContent:'ou 10x de '+R(o.parcela)+' no cartão ('+R(o.parcela*10)+')'})),
+    el('div',{className:'preco'},el('strong',{textContent:R(o.pix)+' no Pix'}),el('span',{textContent:'ou '+vz(o)+'x de '+R(o.parcela)+' no cartão ('+R(tc(o))+')'})),
     el('button',{className:'bt',textContent:o.vendido?'Esgotado':'Compre aqui',disabled:!!o.vendido,onclick(){abrir(o.id);}}))));
 }
 vitrine();
@@ -156,10 +162,10 @@ vitrine();
 // checkout
 let of=null,met='PIX',fr=null,reserva='';const F=$('#form');
 function pinta(){
-  document.querySelectorAll('.met button').forEach(b=>{const p=b.dataset.m==='PIX';b.setAttribute('aria-pressed',b.dataset.m===met);b.replaceChildren(p?'Pix':'Cartão em até 10x',el('small',{textContent:p?R(of.pix):'10x de '+R(of.parcela)}));});
-  const v=met==='PIX'?of.pix:of.parcela*10,f=fr&&(met==='PIX'?fr.fretePix:fr.freteCartao);
+  document.querySelectorAll('.met button').forEach(b=>{const p=b.dataset.m==='PIX';b.setAttribute('aria-pressed',b.dataset.m===met);b.replaceChildren(p?'Pix':'Cartão em até '+vz(of)+'x',el('small',{textContent:p?R(of.pix):vz(of)+'x de '+R(of.parcela)}));});
+  const v=met==='PIX'?of.pix:tc(of),f=fr&&(met==='PIX'?fr.fretePix:fr.freteCartao);
   const l=(a,b,c)=>el('div',{className:c||''},el('span',{textContent:a}),el('span',{textContent:b}));
-  $('#resumo').replaceChildren(l('Conjunto',R(v)),l('Frete',fr?(f?R(f):'Grátis para '+fr.uf):'digite o CEP'),l('Total',fr?R(v+f):R(v),'t'),el('small',{textContent:prazo(of)}));
+  $('#resumo').replaceChildren(l(of.unidade?'Unidade':'Conjunto',R(v)),l('Frete',fr?(f?R(f):'Grátis para '+fr.uf):'digite o CEP'),l('Total',fr?R(v+f):R(v),'t'),el('small',{textContent:prazo(of)}));
 }
 function erro(t){const e=$('#erro');e.hidden=!t;e.textContent=t||'';}
 function abrir(id,dados){
@@ -182,7 +188,7 @@ F.onsubmit=async ev=>{ev.preventDefault();erro();
   b.disabled=false;b.textContent='Finalizar no WhatsApp';};
 async function reservar(d){let ref='';try{const r=JSON.parse(localStorage.getItem('trama_ref')||'null');if(r&&r.c)ref=r.c;}catch(e){}
   return (await api({acao:'reservar',metodo:d.met,oferta:d.o.id,ref,cliente:{nome:d.nome,telefone:d.fone},endereco:{cep:d.cep}})).reserva;}
-const pedidoZap=d=>zap('Olá, Agnaldo! Quero fechar este pedido:\n\n'+d.o.nome+'\nPagamento: '+(d.met==='PIX'?'Pix, total '+R(d.f.totalPix):'cartão em até 10x, total '+R(d.f.totalCartao))+(d.met==='PIX'?(d.f.fretePix?' (com frete de '+R(d.f.fretePix)+')':' (frete grátis)'):(d.f.freteCartao?' (com frete de '+R(d.f.freteCartao)+')':' (frete grátis)'))+'\nNome: '+d.nome+'\nWhatsApp: '+d.fone+'\nCEP: '+d.cep+' ('+d.f.uf+')'+(d.reserva?'\nPedido: '+d.reserva:'')+'\n\nPode me mandar o pagamento?');
+const pedidoZap=d=>zap('Olá, Agnaldo! Quero fechar este pedido:\n\n'+d.o.nome+'\nPagamento: '+(d.met==='PIX'?'Pix, total '+R(d.f.totalPix):'cartão em até '+vz(d.o)+'x, total '+R(d.f.totalCartao))+(d.met==='PIX'?(d.f.fretePix?' (com frete de '+R(d.f.fretePix)+')':' (frete grátis)'):(d.f.freteCartao?' (com frete de '+R(d.f.freteCartao)+')':' (frete grátis)'))+'\nNome: '+d.nome+'\nWhatsApp: '+d.fone+'\nCEP: '+d.cep+' ('+d.f.uf+')'+(d.reserva?'\nPedido: '+d.reserva:'')+'\n\nPode me mandar o pagamento?');
 function fim(d){
   F.hidden=true;const x=$('#fim');x.hidden=false;const u=pedidoZap(d);
   x.replaceChildren(el('h2',{textContent:'Falta só enviar'}),el('p',{textContent:'Toque no botão e envie a mensagem pronta. O Agnaldo manda o '+(d.met==='PIX'?'Pix':'link do cartão')+' para você no WhatsApp.'}),el('a',{className:'bt cheio',style:'margin-top:16px',href:u,textContent:'Enviar pedido no WhatsApp'}),...(d.reserva?[el('p',{className:'nota',textContent:'Pedido '+d.reserva})]:[]));
@@ -201,13 +207,13 @@ function ambiente(){opcoes([...Object.entries(AMB).slice(1).map(([k,n])=>[n,()=>
 function humano(){diz('Claro! A equipe atende das 8h às 18h no WhatsApp.');M.append(el('div',{className:'ops'},el('a',{href:zap('Olá! Vim da página de ofertas e quero ajuda para escolher.'),target:'_blank',rel:'noopener',textContent:'Abrir o WhatsApp'})));opcoes([['Voltar às ofertas',()=>{diz('Qual ambiente você quer montar?');ambiente();}]]);}
 function lista(k){const l=OFERTAS.filter(o=>o.amb===k&&!o.vendido);if(!l.length){diz('Esse ambiente está sem oferta agora. Quer ver outro?');return ambiente();}
   diz('Imagina na sua casa! Qual você prefere?');opcoes([...l.map(o=>[o.nome+': '+R(o.pix)+' no Pix',()=>escolhe(o)]),['Ver outro ambiente',()=>{diz('Qual ambiente?');ambiente();}]]);}
-function escolhe(o){st.o=o;M.append(el('img',{src:'/ofertas/img/'+o.id+'.jpg',alt:o.nome,style:'max-width:86%;margin-bottom:10px',onload:rola}));
-  diz('Ótima escolha: além da beleza, ele valoriza o seu ambiente. '+(o.extra?o.extra+'. ':'')+'Sai por '+R(o.pix)+' no Pix ou 10x de '+R(o.parcela)+' no cartão. '+prazo(o)+'.');
+function escolhe(o){st.o=o;M.append(el('img',{src:foto(o),alt:o.nome,style:'max-width:86%;margin-bottom:10px',onload:rola}));
+  diz('Ótima escolha: além da beleza, ele valoriza o seu ambiente. '+(o.extra?o.extra+'. ':'')+'Sai por '+R(o.pix)+' no Pix ou '+vz(o)+'x de '+R(o.parcela)+' no cartão. '+prazo(o)+'.');
   opcoes([['Quero esse',cep],['Ver outras opções',()=>lista(o.amb)]]);}
 function cep(){pede('Qual é o CEP da entrega?','00000-000','tel',async v=>{if(dig(v).length!==8){diz('O CEP tem 8 números.');return cep();}
   try{st.f=await api({acao:'frete',oferta:st.o.id,endereco:{cep:dig(v)}});}catch(e){diz(e.erro||'Não consegui calcular o frete agora.');return cep();}
   st.cep=dig(v);diz(st.f.fretePix?'O frete para '+st.f.uf+' fica em '+R(st.f.fretePix)+' no Pix ou '+R(st.f.freteCartao)+' no cartão.':'O frete para '+st.f.uf+' é grátis!');
-  diz('Como prefere pagar?');opcoes([['Pix: '+R(st.f.totalPix),()=>{st.met='PIX';nome();}],['Cartão: até 10x, total '+R(st.f.totalCartao),()=>{st.met='CARTAO';nome();}]]);});}
+  diz('Como prefere pagar?');opcoes([['Pix: '+R(st.f.totalPix),()=>{st.met='PIX';nome();}],['Cartão: até '+vz(st.o)+'x, total '+R(st.f.totalCartao),()=>{st.met='CARTAO';nome();}]]);});}
 function nome(){pede('Vou anotar o seu pedido. Qual é o seu nome completo?','Nome e sobrenome','text',v=>{if(v.split(/\s+/).length<2){diz('Preciso do nome e do sobrenome.');return nome();}st.nome=v;fone();});}
 function fone(){pede('E o seu WhatsApp com DDD? Ele fica com a nossa equipe para acompanhar o pedido.','(00) 00000-0000','tel',async v=>{if(![10,11].includes(dig(v).length)){diz('Confira o número: DDD e telefone.');return fone();}st.fone=dig(v);
   try{st.reserva=await reservar(st);}catch(e){st.reserva='';}

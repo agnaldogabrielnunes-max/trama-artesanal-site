@@ -55,7 +55,8 @@ exports.handler = async function (event) {
   const end = p.endereco || {};
   const cep = dig(end.cep);
   const cartao = p.metodo === 'CARTAO';
-  const precoCartao = oferta.parcela * 10;
+  const vezes = oferta.vezes || 10;
+  const precoCartao = Math.round(oferta.parcela * vezes * 100) / 100;
   const f = freteOferta(cep, cartao ? precoCartao : oferta.pix);
   if (f.erro) return json(400, { erro: f.erro });
   if (p.acao === 'frete') {
@@ -83,7 +84,7 @@ exports.handler = async function (event) {
     const ref = novaRef('ROBO');
     try {
       await registrarPedido({ ...registro, referencia_externa: ref, cliente_endereco: { uf: f.uf },
-        forma_pagamento: `${cartao ? 'CARTAO 10x' : 'PIX'} (robô, aguardando pagamento)`, pagbank_status: 'WAITING' });
+        forma_pagamento: `${cartao ? `CARTAO ${vezes}x` : 'PIX'} (robô, aguardando pagamento)`, pagbank_status: 'WAITING' });
     } catch (e) {
       console.error('ERP: reserva do robô falhou', e.message);
       return json(424, { erro: 'Não consegui anotar o pedido agora.' });
@@ -117,7 +118,7 @@ exports.handler = async function (event) {
     if (!anotado) {
       try {
         await registrarPedido({ ...registro, referencia_externa: novaRef('ROBO'), cliente_email: email, cliente_endereco: { ...end, uf: f.uf },
-          forma_pagamento: `${cartao ? 'CARTAO 10x' : 'PIX'} (PagBank falhou, enviar link)`, pagbank_status: 'WAITING' });
+          forma_pagamento: `${cartao ? `CARTAO ${vezes}x` : 'PIX'} (PagBank falhou, enviar link)`, pagbank_status: 'WAITING' });
         anotado = true;
       } catch (e) { console.error('ERP: pedido com falha no PagBank não foi anotado', e.message); }
     }
@@ -141,7 +142,7 @@ exports.handler = async function (event) {
         reference_id: ref, customer_modifiable: true, customer: { name: nome, email, tax_id: cpf, phone: { country: '+55', area: fone.area, number: fone.number } },
         items: itens, payment_methods: [{ type: 'CREDIT_CARD' }],
         payment_methods_configs: [{ type: 'CREDIT_CARD', config_options: [
-          { option: 'INSTALLMENTS_LIMIT', value: '10' }, { option: 'INTEREST_FREE_INSTALLMENTS', value: '10' }] }],
+          { option: 'INSTALLMENTS_LIMIT', value: String(vezes) }, { option: 'INTEREST_FREE_INSTALLMENTS', value: String(vezes) }] }],
         redirect_url: `${SITE}/ofertas/?pago=1`, return_url: `${SITE}/ofertas/`, payment_notification_urls: [webhook],
       });
       const link = d && (d.links || []).find(l => l.rel === 'PAY');
@@ -157,7 +158,7 @@ exports.handler = async function (event) {
   try {
     await registrarPedido({ ...registro, referencia_externa: ref, pagbank_order_id: idPagbank, cliente_email: email, cliente_cpf: cpf,
       cliente_endereco: { cep, rua: endereco.street, numero: endereco.number, complemento: endereco.complement, bairro: endereco.locality, cidade: endereco.city, uf: f.uf },
-      forma_pagamento: cartao ? 'CARTAO 10x' : 'PIX', pagbank_status: 'WAITING' });
+      forma_pagamento: cartao ? `CARTAO ${vezes}x` : 'PIX', pagbank_status: 'WAITING' });
     // A reserva do robô virou pedido de verdade: baixa a reserva para não duplicar no painel.
     if (/^ROBO-\d{13}-[0-9a-f]{8}$/.test(String(p.reserva || ''))) await baixarReserva(p.reserva, ref);
   } catch (e) {

@@ -10,10 +10,10 @@ exports.handler = async () => {
   const itens = OFERTAS.map(o => `<item>
 <g:id>${xml(o.id)}</g:id>
 <g:title>${xml(o.nome)}</g:title>
-<g:description>${xml([o.material, o.extra, `${brl(o.pix)} no Pix ou 10x de ${brl(o.parcela)} no cartão`, 'Preço do conjunto completo', o.pronta ? 'Pronta entrega' : 'Fabricado sob encomenda', 'Frete grátis para Sul e Sudeste', 'Foto ilustrativa'].filter(Boolean).join('. ') + '.')}</g:description>
+<g:description>${xml([o.material, o.extra, `${brl(o.pix)} no Pix ou ${o.vezes || 10}x de ${brl(o.parcela)} no cartão`, o.unidade ? 'Preço por unidade' : 'Preço do conjunto completo', o.prazo || (o.pronta ? 'Pronta entrega' : 'Fabricado sob encomenda'), 'Frete grátis para Sul e Sudeste', 'Foto ilustrativa'].filter(Boolean).join('. ') + '.')}</g:description>
 <g:link>${xml(`${SITE}/ofertas/?o=${o.id}`)}</g:link>
 <g:image_link>${xml(`${SITE}/ofertas/img/${o.id}.jpg`)}</g:image_link>
-<g:price>${(o.parcela * 10).toFixed(2)} BRL</g:price>
+<g:price>${(o.parcela * (o.vezes || 10)).toFixed(2)} BRL</g:price>
 <g:availability>${o.vendido ? 'out of stock' : 'in stock'}</g:availability>
 <g:condition>new</g:condition>
 <g:brand>Trama Artesanal</g:brand>
