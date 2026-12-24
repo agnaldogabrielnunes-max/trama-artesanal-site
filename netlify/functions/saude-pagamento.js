@@ -6,6 +6,6 @@ exports.handler = async () => {
   const [producao, sandbox] = await Promise.all([teste('api.pagseguro.com'), teste('sandbox.api.pagseguro.com')]);
   const ambiente = process.env.PAGBANK_AMBIENTE === 'producao' ? 'producao' : 'sandbox';
   // 401/403 = chave recusada; qualquer outra resposta = chave reconhecida
-  return { statusCode: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+  return { statusCode: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'CDN-Cache-Control': 'no-store', 'Cloudflare-CDN-Cache-Control': 'no-store' },
     body: JSON.stringify({ ambiente, chaveCadastrada: !!process.env.PAGBANK_TOKEN, producao, sandbox }) };
 };

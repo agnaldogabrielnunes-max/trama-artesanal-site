@@ -111,6 +111,19 @@ exports.handler = async function (event) {
   const itens = [{ reference_id: oferta.id, name: oferta.nome.slice(0, 64), quantity: 1, unit_amount: cent(preco) }];
   if (f.frete > 0) itens.push({ reference_id: 'frete', name: 'Frete', quantity: 1, unit_amount: cent(f.frete) });
 
+  // Se o PagBank falhar, o pedido fica anotado no painel para a equipe mandar o link ao cliente.
+  const falhou = async erro => {
+    let anotado = /^ROBO-/.test(String(p.reserva || ''));
+    if (!anotado) {
+      try {
+        await registrarPedido({ ...registro, referencia_externa: novaRef('ROBO'), cliente_email: email, cliente_endereco: { ...end, uf: f.uf },
+          forma_pagamento: `${cartao ? 'CARTAO 10x' : 'PIX'} (PagBank falhou, enviar link)`, pagbank_status: 'WAITING' });
+        anotado = true;
+      } catch (e) { console.error('ERP: pedido com falha no PagBank não foi anotado', e.message); }
+    }
+    return json(502, { erro: erro + (anotado ? ' Seu pedido já está anotado com a nossa equipe.' : ''), whatsapp: true });
+  };
+
   let saida, idPagbank;
   try {
     if (!cartao) {
@@ -119,7 +132,7 @@ exports.handler = async function (event) {
         shipping: { address: endereco }, qr_codes: [{ amount: { value: cent(total) } }], notification_urls: [webhook],
       });
       const qr = d && d.qr_codes && d.qr_codes[0];
-      if (!qr) return json(502, { erro: 'O Pix não abriu agora.', whatsapp: true });
+      if (!qr) return falhou('O Pix não abriu agora.');
       const img = (qr.links || []).find(l => l.media === 'image/png');
       idPagbank = d.id;
       saida = { metodo: 'PIX', copiaCola: qr.text, qr: img ? img.href : null };
@@ -132,13 +145,13 @@ exports.handler = async function (event) {
         redirect_url: `${SITE}/ofertas/?pago=1`, return_url: `${SITE}/ofertas/`, payment_notification_urls: [webhook],
       });
       const link = d && (d.links || []).find(l => l.rel === 'PAY');
-      if (!link) return json(502, { erro: 'O link do cartão não abriu agora.', whatsapp: true });
+      if (!link) return falhou('O link do cartão não abriu agora.');
       idPagbank = d.id;
       saida = { metodo: 'CARTAO', link: link.href };
     }
   } catch (e) {
     console.error('PagBank fora do ar', e.message);
-    return json(502, { erro: 'Não consegui falar com o PagBank agora.', whatsapp: true });
+    return falhou('Não consegui falar com o PagBank agora.');
   }
 
   try {

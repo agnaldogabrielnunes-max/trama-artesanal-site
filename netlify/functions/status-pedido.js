@@ -1,6 +1,6 @@
 // Status de um pedido no PagBank (sem dados pessoais). Usado pelo ERP para confirmar pagamentos.
 const { consultar } = require('../lib/pagbank.js');
-const json = (statusCode, b) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(b) });
+const json = (statusCode, b) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'CDN-Cache-Control': 'no-store', 'Cloudflare-CDN-Cache-Control': 'no-store' }, body: JSON.stringify(b) });
 exports.handler = async event => {
   try {
     const r = await consultar(String((event.queryStringParameters || {}).id || ''));
