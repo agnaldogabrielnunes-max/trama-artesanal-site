@@ -79,7 +79,7 @@ dialog::backdrop{background:rgba(30,29,24,.6)}
   <div><h1>Imagina esse conjunto na sua casa</h1>
   <p>Além de bonito, ele valoriza o seu ambiente e deixa o imóvel mais atraente. Escolha o seu, pague no Pix ou em 10x e receba em casa.</p>
   <div class="acoes"><a class="bt" href="#ofertas">Compre aqui</a><button class="bt b2" data-tina>Pedir ajuda para a Tina</button></div></div>
-  <!--MIDIA--><img class="midia" src="https://qgunpfgdsqqgfkimvwhg.supabase.co/storage/v1/object/public/social/midia/trama/2026-12/avatar-tina.jpg" alt="Tina, a apresentadora virtual da Trama Artesanal"><!--/MIDIA-->
+  <video class="midia" controls playsinline preload="none" poster="https://qgunpfgdsqqgfkimvwhg.supabase.co/storage/v1/object/public/social/midia/trama/2026-12/avatar-tina.jpg" src="https://qgunpfgdsqqgfkimvwhg.supabase.co/storage/v1/object/public/social/midia/trama/2026-12/tina-ofertas-v2.mp4" aria-label="Vídeo: a Tina apresenta as ofertas"></video>
 </div></div>
 <div class="fatos"><div class="w">
   <div><b>Frete grátis</b><span>Sul e Sudeste</span></div>
@@ -217,7 +217,7 @@ function cep(){pede('Qual é o CEP da entrega?','00000-000','tel',async v=>{if(d
 function nome(){pede('Vou anotar o seu pedido. Qual é o seu nome completo?','Nome e sobrenome','text',v=>{if(v.split(/\s+/).length<2){diz('Preciso do nome e do sobrenome.');return nome();}st.nome=v;fone();});}
 function fone(){pede('E o seu WhatsApp com DDD? Ele fica com a nossa equipe para acompanhar o pedido.','(00) 00000-0000','tel',async v=>{if(![10,11].includes(dig(v).length)){diz('Confira o número: DDD e telefone.');return fone();}st.fone=dig(v);
   try{st.reserva=(await api({acao:'reservar',metodo:st.met,oferta:st.o.id,cliente:{nome:st.nome,telefone:st.fone},endereco:{cep:st.cep}})).reserva;diz('Pedido anotado, '+st.nome.split(/\s+/)[0]+'! Agora é só completar o endereço e pagar.');}
-  catch(e){diz('Vamos direto para o pagamento.');}
+  catch(e){diz('Para garantir o seu pedido, mande os dados para a nossa equipe no WhatsApp. Se preferir, pague agora.');M.append(el('div',{className:'ops'},el('a',{href:zap('Olá! Quero este pedido: '+st.o.nome+'. Pagamento: '+(st.met==='PIX'?'Pix, '+R(st.f.totalPix):'cartão em até 10x, '+R(st.f.totalCartao))+'. Nome: '+st.nome+'. WhatsApp: '+st.fone+'. CEP: '+st.cep+'.'),target:'_blank',rel:'noopener',textContent:'Enviar meu pedido no WhatsApp'})));}
   const ir=()=>{$('#chat').close();abrir(st.o.id,{met:st.met,reserva:st.reserva,nome:st.nome,telefone:st.fone,cep:st.cep});};
   opcoes([['Ir para o pagamento',ir]]);M.append(el('div',{className:'ops'},el('a',{href:'https://api.whatsapp.com/send?text='+encodeURIComponent('Link do pedido: '+location.origin+'/ofertas/?o='+st.o.id),target:'_blank',rel:'noopener',textContent:'Mandar o link para o meu WhatsApp'})));rola();});}
 document.querySelectorAll('[data-tina]').forEach(b=>b.onclick=()=>{$('#chat').showModal();if(!M.childElementCount)inicio();});
