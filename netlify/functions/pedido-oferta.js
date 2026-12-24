@@ -86,7 +86,7 @@ exports.handler = async function (event) {
         forma_pagamento: `${cartao ? 'CARTAO 10x' : 'PIX'} (robô, aguardando pagamento)`, pagbank_status: 'WAITING' });
     } catch (e) {
       console.error('ERP: reserva do robô falhou', e.message);
-      return json(502, { erro: 'Não consegui anotar o pedido agora.' });
+      return json(424, { erro: 'Não consegui anotar o pedido agora.' });
     }
     return json(200, { reserva: ref });
   }
@@ -121,7 +121,7 @@ exports.handler = async function (event) {
         anotado = true;
       } catch (e) { console.error('ERP: pedido com falha no PagBank não foi anotado', e.message); }
     }
-    return json(502, { erro: erro + (anotado ? ' Seu pedido já está anotado com a nossa equipe.' : ''), whatsapp: true });
+    return json(424, { erro: erro + (anotado ? ' Seu pedido já está anotado com a nossa equipe.' : ''), whatsapp: true });
   };
 
   let saida, idPagbank;
