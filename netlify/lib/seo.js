@@ -39,7 +39,7 @@ async function carregarProdutos() {
   if (cache.lista && Date.now() - cache.t < 10 * 60 * 1000) return cache.lista;
   const out = [];
   for (let off = 0; off < 3000; off += 1000) {
-    const rows = await sb(`produtos?select=id,codigo,tipo,categoria,nome_exibicao,ordem,produto_itens(nome,preco,medida,ordem),produto_fotos(url,ordem,is_principal)&ativo=eq.true&order=ordem,codigo&limit=1000&offset=${off}`);
+    const rows = await sb(`produtos?select=id,codigo,tipo,categoria,nome_exibicao,ordem,produto_itens(nome,preco,medida,ordem,opcoes),produto_fotos(url,ordem,is_principal)&ativo=eq.true&order=ordem,codigo&limit=1000&offset=${off}`);
     out.push(...rows);
     if (rows.length < 1000) break;
   }
@@ -48,7 +48,11 @@ async function carregarProdutos() {
   for (const p of out) {
     if (EXCLUIR_TIPOS.has(p.tipo) || EXCLUIR_CATEGORIAS.has(p.categoria)) continue;
     if (/teste/i.test(p.nome_exibicao || "") || /^TESTE/.test(p.codigo)) continue;
-    const itens = (p.produto_itens || []).filter(i => Number(i.preco) > 0).sort((a, b) => a.preco - b.preco);
+    // Ombrelones: cada tamanho (opcoes) vira uma linha de preço na página do produto.
+    const linhas = /^OMB:/.test(p.codigo)
+      ? (p.produto_itens || []).flatMap(i => (i.opcoes || []).length > 1 ? i.opcoes.map(o => ({ nome: o.l, preco: Number(o.p), medida: "" })) : [i])
+      : (p.produto_itens || []);
+    const itens = linhas.filter(i => Number(i.preco) > 0).sort((a, b) => a.preco - b.preco);
     const fotos = (p.produto_fotos || []).sort((a, b) => (a.ordem ?? 99) - (b.ordem ?? 99)).map(f => f.url);
     if (!itens.length || !fotos.length) continue;
     const pref = String(p.codigo).split(":")[0];
@@ -71,7 +75,7 @@ async function carregarProdutos() {
 function descricao(p) {
   const mat = MATERIAL[p.categoria] ? ` em ${MATERIAL[p.categoria]}` : "";
   const art = /^(Sofá|Chaise|Mesa|Banqueta)/.test(p.tipo) ? "" : "";
-  const fab = p.proprio ? "Fabricação própria Trama Artesanal" : `Marca ${p.marca}, revenda oficial Trama Artesanal`;
+  const fab = /^OMB:/.test(p.codigo) ? "Linha de ombrelones Trama Artesanal" : p.proprio ? "Fabricação própria Trama Artesanal" : `Marca ${p.marca}, revenda oficial Trama Artesanal`;
   return `${p.nome}${mat}: ${p.tipo.toLowerCase()} para área externa, varanda, piscina e área gourmet. ${fab}. ` +
     `A partir de ${fmt(p.menor)} — 20% de desconto no Pix, 10x sem juros no cartão e garantia de 2 anos. Entrega para todo o Brasil, loja em Maringá-PR.${art}`;
 }
