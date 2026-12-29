@@ -11,6 +11,8 @@ exports.handler = async (event) => {
     const m = String(event.path || '').match(/\/produto\/([^/?#]+)/);
     const slug = q.slug || (m && decodeURIComponent(m[1]));
     if (slug) p = lista.find(x => x.slug === slug);
+    // Link curto por código (ex.: /produto/omb-04), usado nos posts das redes sociais.
+    if (!p && slug) { const c = lista.find(x => S.slugify(x.codigo) === S.slugify(slug)); if (c) return { statusCode: 302, headers: { Location: `${S.SITE}/produto/${c.slug}` } }; }
     if (!p) return { statusCode: 302, headers: { Location: S.SITE } };
 
     const url = `${S.SITE}/produto/${p.slug}`;

@@ -40,3 +40,10 @@
   to = "/.netlify/functions/catalogo-meta"
   status = 200
   force = true
+
+# Link curto da linha de ombrelones para as redes sociais
+[[redirects]]
+  from = "/ombrelones"
+  to = "/?busca=OMB:"
+  status = 302
+  force = true
